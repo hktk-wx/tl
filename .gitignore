@@ -1,0 +1,31 @@
+# Dependencies and build output
+node_modules/
+dist/
+dist-ssr/
+*.tsbuildinfo
+
+# Local environment, secrets, and runtime data
+.env
+.env.*
+*.local
+server/data/
+*.log
+
+# Local developer toolchains / certificates / QA artifacts
+tools/
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Temporary files from the Windows ACL repair and screenshots
+acl-*.json
+acl-*.json.ps1
+acl-*.jsonl
+
+# Editors and OS files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
