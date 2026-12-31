@@ -32,20 +32,6 @@ const PAY_METHODS: Array<{ key: PaymentMethod; label: string }> = [
   { key: 'alipay', label: '支付宝' },
 ]
 
-/** 语音播报：项目里原本没有，这里新增；不可用时静默跳过。 */
-function speak(text: string) {
-  try {
-    if (!('speechSynthesis' in window)) return
-    window.speechSynthesis.cancel()
-    const u = new SpeechSynthesisUtterance(text)
-    u.lang = 'zh-CN'
-    u.rate = 1
-    window.speechSynthesis.speak(u)
-  } catch {
-    /* ignore */
-  }
-}
-
 export default function Pos({ navigate }: { navigate: (r: Route) => void }) {
   const { state, addTx } = useFinance()
 
@@ -167,7 +153,6 @@ export default function Pos({ navigate }: { navigate: (r: Route) => void }) {
     const found = findProductByBarcode(products, raw)
     if (found) {
       addProduct(found.id)
-      speak(`${found.name}，${fmtMoney(found.prices.retail)}`)
       setScan('')
       requestAnimationFrame(() => scanRef.current?.focus())
     } else {
@@ -220,7 +205,6 @@ export default function Pos({ navigate }: { navigate: (r: Route) => void }) {
     if (cart.length === 0) return
     if (isCredit && !partnerId) {
       setSuccess(null)
-      speak('赊账请先选择客户')
       return
     }
     const items: TxItem[] = cart.map((l) => {
@@ -258,7 +242,6 @@ export default function Pos({ navigate }: { navigate: (r: Route) => void }) {
       ? `赊账成功，${partner?.name ?? '客户'}欠款 ${fmtMoney(total)}`
       : `收款成功，${fmtMoney(total)}`
     setSuccess(msg)
-    speak(msg)
     setCart([])
     setPartnerId(null)
     setIsCredit(false)
