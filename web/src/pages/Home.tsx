@@ -11,6 +11,7 @@ import {
   CloudSun,
   FileText,
   Package,
+  ShoppingCart,
   Sun,
 } from 'lucide-react'
 import { content } from '../content'
@@ -52,6 +53,15 @@ export default function Home({ navigate }: { navigate: (r: Route) => void }) {
     <div className="space-y-5">
       {/* 时间 / 天气卡片：长按进入经营统计详情 */}
       <TimeWeatherCard navigate={navigate} />
+
+      {/* 快速收银入口（本阶段临时入口，首页大改是下一阶段） */}
+      <button
+        onClick={() => navigate('pos')}
+        className="flex w-full items-center justify-center gap-3 rounded-2xl bg-brand py-5 text-xl font-bold text-white shadow-lg shadow-brand/30 transition-transform active:scale-[0.98]"
+      >
+        <ShoppingCart className="h-7 w-7" strokeWidth={2.4} />
+        我要卖货 · 快速收银
+      </button>
 
       <div className="grid gap-5 lg:grid-cols-3">
         {/* 左栏：今日流水 */}

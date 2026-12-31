@@ -1,16 +1,43 @@
-import { useState } from 'react'
-import { Database, Download, Moon, Sun, Trash2, Type, User } from 'lucide-react'
+import { useRef, useState } from 'react'
+import { Database, Download, Moon, QrCode, Sun, Trash2, Type, User } from 'lucide-react'
 import { content } from '../content'
 import { useFinance } from '../store'
 import { Card, PageHeader } from '../components/ui'
 import ConfirmDialog from '../components/ConfirmDialog'
 import { categoryLabel } from '../utils/category'
+import { clearWechatQr, fileToQrDataUrl, loadWechatQr, saveWechatQr } from '../lib/paymentQr'
 
 export default function Settings() {
   const { state, updateSettings } = useFinance()
   const s = state.settings
   const deleteMode = !!s.deleteMode
   const [askDeleteOn, setAskDeleteOn] = useState(false)
+  const [wechatQr, setWechatQr] = useState(() => loadWechatQr())
+  const [qrMsg, setQrMsg] = useState<string | null>(null)
+  const qrFileRef = useRef<HTMLInputElement>(null)
+
+  async function onPickQr(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0]
+    e.target.value = ''
+    if (!file) return
+    try {
+      const dataUrl = await fileToQrDataUrl(file)
+      if (!saveWechatQr(dataUrl)) {
+        setQrMsg('图片保存失败：浏览器存储空间不足，请换一张小一点的图片')
+        return
+      }
+      setWechatQr(dataUrl)
+      setQrMsg(null)
+    } catch {
+      setQrMsg('这张图片读不出来，请换一张（比如手机截图）')
+    }
+  }
+
+  function onRemoveQr() {
+    clearWechatQr()
+    setWechatQr('')
+    setQrMsg(null)
+  }
 
   const storageBytes = new Blob([JSON.stringify(state)]).size
   const storageLabel = storageBytes > 1024 ? `${(storageBytes / 1024).toFixed(1)} KB` : `${storageBytes} B`
@@ -112,6 +139,53 @@ export default function Settings() {
               </div>
             </div>
           </div>
+        </Card>
+
+        <Card className="p-5">
+          <h3 className="mb-4 flex items-center gap-2 text-sm font-semibold text-slate-400">
+            <QrCode className="h-4 w-4" /> 微信收款码
+          </h3>
+          {wechatQr ? (
+            <div className="text-center">
+              <img
+                src={wechatQr}
+                alt="店铺微信收款码"
+                className="mx-auto h-44 w-44 rounded-xl border border-slate-200 bg-white object-contain p-1 dark:border-slate-700"
+              />
+              <p className="mt-2 text-xs text-slate-400">收银页选「微信」时会自动显示这张收款码</p>
+              <div className="mt-3 grid grid-cols-2 gap-2">
+                <button
+                  onClick={() => qrFileRef.current?.click()}
+                  className="rounded-xl border border-slate-200 py-2.5 text-sm font-semibold text-slate-600 dark:border-slate-700 dark:text-slate-300"
+                >
+                  更换收款码
+                </button>
+                <button
+                  onClick={onRemoveQr}
+                  className="rounded-xl border border-slate-200 py-2.5 text-sm font-semibold text-danger dark:border-slate-700"
+                >
+                  删除
+                </button>
+              </div>
+            </div>
+          ) : (
+            <div className="text-center">
+              <p className="mb-3 text-sm text-slate-500">
+                上传店铺的微信收款码图片，收银页点「微信」时会显示给顾客扫。
+              </p>
+              <button
+                onClick={() => qrFileRef.current?.click()}
+                className="rounded-xl bg-brand px-5 py-3 text-sm font-semibold text-white"
+              >
+                上传微信收款码
+              </button>
+            </div>
+          )}
+          <p className="mt-3 text-center text-xs text-slate-400">
+            图片只保存在这台设备的浏览器里，不会上传到网络或代码仓库
+          </p>
+          {qrMsg && <p className="mt-2 text-center text-xs font-medium text-danger">{qrMsg}</p>}
+          <input ref={qrFileRef} type="file" accept="image/*" className="hidden" onChange={onPickQr} />
         </Card>
 
         <Card className="p-5">

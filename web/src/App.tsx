@@ -12,6 +12,7 @@ import Stats from './pages/Stats'
 import Settings from './pages/Settings'
 import PrintBill from './pages/PrintBill'
 import Labels from './pages/Labels'
+import Pos from './pages/Pos'
 
 export type Route =
   | 'home'
@@ -24,6 +25,7 @@ export type Route =
   | 'settings'
   | 'print'
   | 'labels'
+  | 'pos'
 
 const VALID: Route[] = [
   'home',
@@ -36,6 +38,7 @@ const VALID: Route[] = [
   'settings',
   'print',
   'labels',
+  'pos',
 ]
 
 function parseRoute(): Route {
@@ -89,6 +92,8 @@ export default function App() {
         return <PrintBill navigate={navigate} />
       case 'labels':
         return <Labels navigate={navigate} />
+      case 'pos':
+        return <Pos navigate={navigate} />
       default:
         return <Home navigate={navigate} />
     }

@@ -29,3 +29,6 @@ Thumbs.db
 .idea/
 .vscode/*
 !.vscode/extensions.json
+
+# Local assistant working notes / runtime artifacts (not for repo)
+.workbuddy/
